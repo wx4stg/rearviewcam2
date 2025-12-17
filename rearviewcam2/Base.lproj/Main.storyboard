@@ -22,15 +22,24 @@
                                 <nil key="textColor"/>
                                 <nil key="highlightedColor"/>
                             </label>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="G9w-Et-5hA">
+                                <rect key="frame" x="0.0" y="24" width="1133" height="670"/>
+                                <color key="backgroundColor" systemColor="systemGreenColor"/>
+                            </view>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                         <constraints>
+                            <constraint firstItem="G9w-Et-5hA" firstAttribute="height" secondItem="6Tk-OE-BBY" secondAttribute="height" id="1kW-NJ-qkR"/>
                             <constraint firstItem="Az3-xQ-0zZ" firstAttribute="centerX" secondItem="8bC-Xf-vdC" secondAttribute="centerX" id="4YC-og-OH9"/>
+                            <constraint firstItem="G9w-Et-5hA" firstAttribute="width" secondItem="6Tk-OE-BBY" secondAttribute="width" id="Gui-cx-Rqf"/>
+                            <constraint firstItem="G9w-Et-5hA" firstAttribute="centerX" secondItem="6Tk-OE-BBY" secondAttribute="centerX" id="QUZ-uh-Ukh"/>
                             <constraint firstItem="Az3-xQ-0zZ" firstAttribute="centerY" secondItem="8bC-Xf-vdC" secondAttribute="centerY" id="ehE-Kr-UuU"/>
+                            <constraint firstItem="G9w-Et-5hA" firstAttribute="centerY" secondItem="6Tk-OE-BBY" secondAttribute="centerY" id="gUC-E4-AJp"/>
                         </constraints>
                     </view>
                     <connections>
+                        <outlet property="previewView" destination="G9w-Et-5hA" id="Bxh-wN-sln"/>
                         <outlet property="statusLabel" destination="Az3-xQ-0zZ" id="Abg-Av-AGn"/>
                     </connections>
                 </viewController>
@@ -42,6 +51,9 @@
     <resources>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+        <systemColor name="systemGreenColor">
+            <color red="0.20392156859999999" green="0.78039215689999997" blue="0.34901960780000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     </resources>
 </document>

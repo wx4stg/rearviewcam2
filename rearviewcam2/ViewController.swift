@@ -11,10 +11,15 @@ import AVFoundation
 class ViewController: UIViewController {
     
     @IBOutlet var statusLabel: UILabel!
+    @IBOutlet var previewView: UIView!
+
     var discoverySession: AVCaptureDevice.DiscoverySession?
+    var captureSession: AVCaptureSession?
+    var previewLayer: AVCaptureVideoPreviewLayer?
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        previewView.alpha = 0;
         AVCaptureDevice.requestAccess(for: .video) { granted in
             if granted {
                 DispatchQueue.main.async {
@@ -34,20 +39,75 @@ class ViewController: UIViewController {
         statusLabel.text = "Waiting for capture card connection...";
         discoverySession = AVCaptureDevice.DiscoverySession(deviceTypes: [.external], mediaType: .video, position: .unspecified)
         // Handle already-connected devices
-        if let device = discoverySession?.devices.first {
-            statusLabel.text = device.manufacturer;
+        discoverySession?.devices.forEach { device in
+            startCapture(device: device);
         }
         NotificationCenter.default.addObserver(self, selector: #selector(cap_card_connected), name: AVCaptureDevice.wasConnectedNotification, object: nil);
         NotificationCenter.default.addObserver(self, selector: #selector(cap_card_disconnected), name: AVCaptureDevice.wasDisconnectedNotification, object: nil);
     }
     
-    @objc func cap_card_connected(notification: Notification) {
-        guard let device = notification.object as? AVCaptureDevice else { return }
-        if (device.manufacturer == "MACROSILICON") {
+    
+    func startCapture(device: AVCaptureDevice) {
+        if (device.manufacturer != "MACROSILICON") {
+            return
+        }
+        DispatchQueue.main.async {
+            self.statusLabel.text = "Ready!";
+        }
+        captureSession?.stopRunning();
+        
+        let session = AVCaptureSession();
+        session.beginConfiguration();
+        do {
+            let deviceInput = try AVCaptureDeviceInput(device: device);
+            if session.canAddInput(deviceInput) {
+                session.addInput(deviceInput);
+            } else {
+                DispatchQueue.main.async {
+                    self.statusLabel.text = "Can't add device to capture session!";
+                }
+                return;
+            }
+        } catch {
             DispatchQueue.main.async {
-                self.statusLabel.text = "Ready!";
+                self.statusLabel.text = "Failed adding device to capture session!";
+            }
+            return;
+        }
+        session.commitConfiguration();
+        
+        let previewLayer = AVCaptureVideoPreviewLayer(session: session);
+        
+        
+        if let connection = previewLayer.connection,
+           connection.isVideoRotationAngleSupported(90) {
+            connection.videoRotationAngle = 180;
+        } else {
+            DispatchQueue.main.async {
+                self.statusLabel.text = "Connection unavailable on layer!";
             }
         }
+        
+        
+        previewLayer.videoGravity = .resize;
+        previewLayer.frame = previewView.bounds;
+        self.previewLayer?.removeFromSuperlayer();
+        self.previewLayer = previewLayer;
+        previewView.layer.addSublayer(previewLayer);
+        
+        captureSession = session;
+        session.startRunning();
+        
+        DispatchQueue.main.async {
+            self.previewView.alpha = 1.0;
+        }
+        
+        return;
+    }
+    
+    @objc func cap_card_connected(notification: Notification) {
+        guard let device = notification.object as? AVCaptureDevice else { return }
+        startCapture(device: device);
     }
     
     @objc func cap_card_disconnected(notification: Notification) {
@@ -55,8 +115,16 @@ class ViewController: UIViewController {
         if (device.manufacturer == "MACROSILICON") {
             DispatchQueue.main.async {
                 self.statusLabel.text = "Waiting for capture card connection...";
+                self.captureSession?.stopRunning()
+                self.previewLayer?.removeFromSuperlayer()
+                self.previewView.alpha = 0;
             }
         }
+    }
+    
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        previewLayer?.frame = previewView.bounds
     }
 }
 
