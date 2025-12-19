@@ -80,8 +80,8 @@ class ViewController: UIViewController {
         
         
         if let connection = previewLayer.connection,
-           connection.isVideoRotationAngleSupported(90) {
-            connection.videoRotationAngle = -180;
+           connection.isVideoRotationAngleSupported(180) {
+            connection.videoRotationAngle = 180;
         } else {
             DispatchQueue.main.async {
                 self.statusLabel.text = "Connection unavailable on layer!";
