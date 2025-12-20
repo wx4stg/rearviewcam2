@@ -80,11 +80,20 @@ class ViewController: UIViewController {
         
         
         if let connection = previewLayer.connection,
-           connection.isVideoRotationAngleSupported(180) {
-            connection.videoRotationAngle = 180;
+           connection.isVideoRotationAngleSupported(0) {
+            connection.videoRotationAngle = 0;
         } else {
             DispatchQueue.main.async {
-                self.statusLabel.text = "Connection unavailable on layer!";
+                self.statusLabel.text = "Rotation unavailable on layer!";
+            }
+        }
+        if let connection = previewLayer.connection,
+           connection.isVideoMirroringSupported {
+            connection.automaticallyAdjustsVideoMirroring = false;
+            connection.isVideoMirrored = false;
+        } else {
+            DispatchQueue.main.async {
+                self.statusLabel.text = "Mirroring unavailable on layer!";
             }
         }
         
