@@ -23,27 +23,21 @@ class ViewController: UIViewController {
         AVCaptureDevice.requestAccess(for: .video) { granted in
             if granted {
                 DispatchQueue.main.async {
-                    NotificationCenter.default.addObserver(
-                        self,
-                        selector: #selector(self.cap_card_connected),
-                        name: AVCaptureDevice.wasConnectedNotification,
-                        object: nil
-                    )
+                    self.statusLabel.text = "Waiting for capture card connection...";
                 }
+                self.discoverySession = AVCaptureDevice.DiscoverySession(deviceTypes: [.external], mediaType: .video, position: .unspecified)
+                // Handle already-connected devices
+                self.discoverySession?.devices.forEach { device in
+                    self.startCapture(device: device);
+                }
+                NotificationCenter.default.addObserver(self, selector: #selector(self.cap_card_connected), name: AVCaptureDevice.wasConnectedNotification, object: nil);
+                NotificationCenter.default.addObserver(self, selector: #selector(self.cap_card_disconnected), name: AVCaptureDevice.wasDisconnectedNotification, object: nil);
             } else {
                 DispatchQueue.main.async {
                     self.statusLabel.text = "Camera permission denied"
                 }
             }
         }
-        statusLabel.text = "Waiting for capture card connection...";
-        discoverySession = AVCaptureDevice.DiscoverySession(deviceTypes: [.external], mediaType: .video, position: .unspecified)
-        // Handle already-connected devices
-        discoverySession?.devices.forEach { device in
-            startCapture(device: device);
-        }
-        NotificationCenter.default.addObserver(self, selector: #selector(cap_card_connected), name: AVCaptureDevice.wasConnectedNotification, object: nil);
-        NotificationCenter.default.addObserver(self, selector: #selector(cap_card_disconnected), name: AVCaptureDevice.wasDisconnectedNotification, object: nil);
     }
     
     
@@ -98,12 +92,13 @@ class ViewController: UIViewController {
         }
         
         
-        previewLayer.videoGravity = .resize;
-        previewLayer.frame = previewView.bounds;
-        self.previewLayer?.removeFromSuperlayer();
-        self.previewLayer = previewLayer;
-        previewView.layer.addSublayer(previewLayer);
-        
+        DispatchQueue.main.async {
+            previewLayer.videoGravity = .resize;
+            previewLayer.frame = self.previewView.bounds;
+            self.previewLayer?.removeFromSuperlayer();
+            self.previewLayer = previewLayer;
+            self.previewView.layer.addSublayer(previewLayer);
+        }
         captureSession = session;
         session.startRunning();
         
